@@ -15,13 +15,23 @@ const RoomReview: FC<{ roomId: string }> = ({ roomId }) => {
     data: roomReviews,
     error,
     isLoading,
-  } = useSWR('/api/room-reviews', fetchRoomReviews);
+  } = useSWR(`/api/room-reviews/${roomId}`, fetchRoomReviews);
 
-  if (error) throw new Error('Cannot fetch data');
-  if (typeof roomReviews === 'undefined' && !isLoading)
-    throw new Error('Cannot fetch data');
+  if (error || (typeof roomReviews === 'undefined' && !isLoading)) {
+    return (
+      <p className='text-sm text-gray-500 dark:text-gray-400'>
+        No reviews yet. Be the first to review this room.
+      </p>
+    );
+  }
 
-  console.log(roomReviews);
+  if (!isLoading && (!roomReviews || roomReviews.length === 0)) {
+    return (
+      <p className='text-sm text-gray-500 dark:text-gray-400'>
+        No reviews yet. Be the first to review this room.
+      </p>
+    );
+  }
 
   return (
     <>

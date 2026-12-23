@@ -9,7 +9,9 @@ const Rating: FC<Props> = ({ rating }) => {
   const fullStars = Math.floor(rating);
   const decimalPart = rating - fullStars;
 
-  const fullStarElements = Array(fullStars).fill(<FaStar />);
+  const fullStarElements = Array.from({ length: fullStars }, (_, index) => (
+    <FaStar key={index} />
+  ));
 
   let halfStarElement = null;
 

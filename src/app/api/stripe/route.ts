@@ -5,10 +5,6 @@ import { getServerSession } from 'next-auth';
 import { NextResponse } from 'next/server';
 import { getRoom } from '@/libs/apis';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
-  apiVersion: '2023-08-16',
-});
-
 type RequestData = {
   checkinDate: string;
   checkoutDate: string;
@@ -45,6 +41,19 @@ export async function POST(req: Request, res: Response) {
   if (!session) {
     return new NextResponse('Authentication required', { status: 400 });
   }
+
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+
+  if (!stripeSecretKey) {
+    return new NextResponse('Online payments are not configured yet', {
+      status: 503,
+    });
+  }
+
+  // Initialize lazily so a missing key can't crash the whole route module.
+  const stripe = new Stripe(stripeSecretKey, {
+    apiVersion: '2023-08-16',
+  });
 
   const userId = session.user.id;
   const formattedCheckoutDate = checkoutDate.split('T')[0];

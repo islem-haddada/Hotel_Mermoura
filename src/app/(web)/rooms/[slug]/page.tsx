@@ -58,6 +58,10 @@ const RoomDetails = (props: { params: { slug: string } }) => {
 
     const stripe = await getStripe();
 
+    if (!stripe) {
+      return toast.error('Online payments are not configured yet');
+    }
+
     try {
       const { data: stripeSession } = await axios.post('/api/stripe', {
         checkinDate,
