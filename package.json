@@ -9,11 +9,12 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@sanity/vision": "^3.17.0",
+    "@prisma/client": "^6.19.3",
     "@stripe/stripe-js": "^2.1.7",
     "@types/node": "20.8.2",
     "@types/react": "18.2.24",
     "@types/react-dom": "18.2.8",
+    "argon2": "^0.45.3",
     "autoprefixer": "10.4.16",
     "axios": "^1.5.1",
     "chart.js": "^4.4.0",
@@ -21,16 +22,14 @@
     "eslint-config-next": "13.5.4",
     "next": "^13.5.4",
     "next-auth": "^4.23.2",
-    "next-auth-sanity": "^1.5.3",
-    "next-sanity": "^5.5.4",
     "postcss": "8.4.31",
+    "prisma": "^6.19.3",
     "react": "18.2.0",
     "react-chartjs-2": "^5.2.0",
     "react-datepicker": "^4.20.0",
     "react-dom": "18.2.0",
     "react-hot-toast": "^2.4.1",
     "react-icons": "^4.11.0",
-    "sanity": "^3.17.0",
     "stripe": "^13.10.0",
     "swr": "^2.2.4",
     "tailwindcss": "3.3.3",
@@ -39,9 +38,15 @@
   "devDependencies": {
     "@types/react-datepicker": "^4.15.2"
   },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
   "allowScripts": {
-    "argon2@0.30.3": true,
     "esbuild@0.19.4": true,
-    "esbuild@0.18.20": true
+    "esbuild@0.18.20": true,
+    "prisma@6.19.3": true,
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "argon2@0.45.3": true
   }
 }
