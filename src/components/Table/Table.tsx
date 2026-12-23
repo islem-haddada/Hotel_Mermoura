@@ -14,6 +14,14 @@ type Props = {
 const Table: FC<Props> = ({ bookingDetails, setRoomId, toggleRatingModal }) => {
   const router = useRouter();
 
+  if (bookingDetails.length === 0) {
+    return (
+      <p className='text-center py-10 text-gray-500 dark:text-gray-400'>
+        You have no bookings yet. Book a room and it will show up here.
+      </p>
+    );
+  }
+
   return (
     <div className='overflow-x-auto max-w-[340px] rounded-lg mx-auto md:max-w-full shadow-md sm:rounded-lg'>
       <table className='w-full text-sm text-left text-gray-500'>

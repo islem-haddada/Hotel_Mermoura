@@ -81,7 +81,21 @@ const UserDetails = (props: { params: { id: string } }) => {
     error: errorGettingUserData,
   } = useSWR('/api/users', fetchUserData);
 
-  if (error || errorGettingUserData) throw new Error('Cannot fetch data');
+  if (error || errorGettingUserData) {
+    return (
+      <div className='container mx-auto px-4 py-20 text-center'>
+        <h2 className='text-xl font-bold mb-4'>
+          Unable to load your profile
+        </h2>
+        <button
+          onClick={() => window.location.reload()}
+          className='btn-primary'
+        >
+          Try Again
+        </button>
+      </div>
+    );
+  }
   if (typeof userBookings === 'undefined' && !isLoading)
     throw new Error('Cannot fetch data');
   if (typeof userData === 'undefined' && !loadingUserData)
@@ -89,10 +103,9 @@ const UserDetails = (props: { params: { id: string } }) => {
 
   if (loadingUserData) return <LoadingSpinner />;
   if (!userData) throw new Error('Cannot fetch data');
-  if (!userData) throw new Error('Cannot fetch data');
 
   return (
-    <div className='container mx-auto px-2 md:px-4 py10'>
+    <div className='container mx-auto px-2 md:px-4 py-10'>
       <div className='grid md:grid-cols-12 gap-10'>
         <div className='hidden md:block md:col-span-4 lg:col-span-3 shadow-lg h-fit sticky top-10 bg-[#eff0f2] text-black rounded-lg px-6 py-4'>
           <div className='md:w-[143px] w-28 h-28 md:h-[143px] mx-auto mb-5 rounded-full overflow-hidden'>

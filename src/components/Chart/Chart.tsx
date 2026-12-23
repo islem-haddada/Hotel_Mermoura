@@ -22,7 +22,7 @@ export const options = {
     },
     title: {
       display: true,
-      text: 'Chart.js Bar Chart',
+      text: 'Amount Spent Per Room',
     },
   },
 };
@@ -30,6 +30,15 @@ export const options = {
 const Chart: FC<{ userBookings: Booking[] }> = ({ userBookings }) => {
   const labels = userBookings.map(booking => booking.hotelRoom.name);
   const amountSpent = userBookings.map(booking => booking.totalPrice);
+
+  if (userBookings.length === 0) {
+    return (
+      <p className='text-center py-10 text-gray-500 dark:text-gray-400'>
+        No bookings yet — your spending chart will appear here once you book a
+        room.
+      </p>
+    );
+  }
 
   return (
     <Bar
