@@ -5,7 +5,6 @@ const nextConfig = {
       'lh3.googleusercontent.com',
       'avatars.githubusercontent.com',
       'images.unsplash.com',
-      'cdn.sanity.io',
     ],
   },
 };

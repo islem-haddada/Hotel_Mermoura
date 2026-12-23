@@ -3,7 +3,6 @@
 import { ChangeEvent, FormEvent, useEffect, useState } from 'react';
 import { AiFillGithub } from 'react-icons/ai';
 import { FcGoogle } from 'react-icons/fc';
-import { signUp } from 'next-auth-sanity/client';
 import { signIn, useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
@@ -46,13 +45,23 @@ const Auth = () => {
     event.preventDefault();
 
     try {
-      const user = await signUp(formData);
-      if (user) {
-        toast.success('Success. Please sign in');
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        throw new Error(data?.error ?? 'Registration failed');
       }
+
+      toast.success('Success. Please sign in');
     } catch (error) {
       console.log(error);
-      toast.error("Something went wrong");
+      toast.error(
+        error instanceof Error ? error.message : 'Something went wrong'
+      );
     } finally {
       setFormData(defaultFormData);
     }
@@ -120,6 +129,10 @@ const Auth = () => {
         <button onClick={loginHandler} className='text-blue-700 underline'>
           login
         </button>
+
+        <p className='text-xs text-gray-500 dark:text-gray-400 pt-2'>
+          Demo account: guest@hotelmermoura.com / demo12345
+        </p>
       </div>
     </section>
   );
