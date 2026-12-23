@@ -2,38 +2,63 @@ import { CreateReviewDto, Review } from './../models/review';
 import axios from 'axios';
 
 import { CreateBookingDto, Room } from '@/models/room';
-import sanityClient from './sanity';
+import sanityClient, { isSanityConfigured } from './sanity';
 import * as queries from './sanityQueries';
 import { Booking } from '@/models/booking';
 import { UpdateReviewDto } from '@/models/review';
+import { mockFeaturedRoom, mockRooms, mockUser } from './mockData';
 
 export async function getFeaturedRoom() {
-  const result = await sanityClient.fetch<Room>(
-    queries.getFeaturedRoomQuery,
-    {},
-    { cache: 'no-cache' }
-  );
+  if (!isSanityConfigured()) return mockFeaturedRoom;
 
-  return result;
+  try {
+    const result = await sanityClient.fetch<Room>(
+      queries.getFeaturedRoomQuery,
+      {},
+      { cache: 'no-cache' }
+    );
+    return result ?? mockFeaturedRoom;
+  } catch {
+    return mockFeaturedRoom;
+  }
 }
 
 export async function getRooms() {
-  const result = await sanityClient.fetch<Room[]>(
-    queries.getRoomsQuery,
-    {},
-    { cache: 'no-cache' }
-  );
-  return result;
+  if (!isSanityConfigured()) return mockRooms;
+
+  try {
+    const result = await sanityClient.fetch<Room[]>(
+      queries.getRoomsQuery,
+      {},
+      { cache: 'no-cache' }
+    );
+    return result?.length ? result : mockRooms;
+  } catch {
+    return mockRooms;
+  }
 }
 
 export async function getRoom(slug: string) {
-  const result = await sanityClient.fetch<Room>(
-    queries.getRoom,
-    { slug },
-    { cache: 'no-cache' }
-  );
+  if (!isSanityConfigured()) {
+    return mockRooms.find(room => room.slug.current === slug) ?? mockRooms[0];
+  }
 
-  return result;
+  try {
+    const result = await sanityClient.fetch<Room>(
+      queries.getRoom,
+      { slug },
+      { cache: 'no-cache' }
+    );
+    return (
+      result ??
+      mockRooms.find(room => room.slug.current === slug) ??
+      mockRooms[0]
+    );
+  } catch {
+    return (
+      mockRooms.find(room => room.slug.current === slug) ?? mockRooms[0]
+    );
+  }
 }
 
 export const createBooking = async ({
@@ -99,25 +124,35 @@ export const updateHotelRoom = async (hotelRoomId: string) => {
 };
 
 export async function getUserBookings(userId: string) {
-  const result = await sanityClient.fetch<Booking[]>(
-    queries.getUserBookingsQuery,
-    {
-      userId,
-    },
-    { cache: 'no-cache' }
-  );
+  if (!isSanityConfigured()) return [] as Booking[];
 
-  return result;
+  try {
+    const result = await sanityClient.fetch<Booking[]>(
+      queries.getUserBookingsQuery,
+      {
+        userId,
+      },
+      { cache: 'no-cache' }
+    );
+    return result ?? [];
+  } catch {
+    return [] as Booking[];
+  }
 }
 
 export async function getUserData(userId: string) {
-  const result = await sanityClient.fetch(
-    queries.getUserDataQuery,
-    { userId },
-    { cache: 'no-cache' }
-  );
+  if (!isSanityConfigured()) return mockUser;
 
-  return result;
+  try {
+    const result = await sanityClient.fetch(
+      queries.getUserDataQuery,
+      { userId },
+      { cache: 'no-cache' }
+    );
+    return result ?? mockUser;
+  } catch {
+    return mockUser;
+  }
 }
 
 export async function checkReviewExists(
@@ -133,9 +168,14 @@ export async function checkReviewExists(
     hotelRoomId,
   };
 
-  const result = await sanityClient.fetch(query, params);
+  if (!isSanityConfigured()) return null;
 
-  return result ? result : null;
+  try {
+    const result = await sanityClient.fetch(query, params);
+    return result ? result : null;
+  } catch {
+    return null;
+  }
 }
 
 export const updateReview = async ({
@@ -202,13 +242,18 @@ export const createReview = async ({
 };
 
 export async function getRoomReviews(roomId: string) {
-  const result = await sanityClient.fetch<Review[]>(
-    queries.getRoomReviewsQuery,
-    {
-      roomId,
-    },
-    { cache: 'no-cache' }
-  );
+  if (!isSanityConfigured()) return [] as Review[];
 
-  return result;
+  try {
+    const result = await sanityClient.fetch<Review[]>(
+      queries.getRoomReviewsQuery,
+      {
+        roomId,
+      },
+      { cache: 'no-cache' }
+    );
+    return result ?? [];
+  } catch {
+    return [] as Review[];
+  }
 }
