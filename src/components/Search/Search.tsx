@@ -31,17 +31,21 @@ const Search: FC<Props> = ({
   };
 
   return (
-    <section className='bg-tertiary-light px-4 py-6 rounded-lg'>
-      <div className='container mx-auto flex gap-4 flex-wrap justify-between items-center'>
-        <div className='w-full md:1/3 lg:w-auto mb-4 md:mb-0'>
-          <label className='block text-sm font-medium mb-2 text-black'>
+    <section className='card !rounded-2xl px-4 py-6 md:py-7'>
+      <div className='container mx-auto flex gap-4 flex-wrap justify-between items-end'>
+        <div className='w-full md:w-1/3 lg:w-auto mb-4 md:mb-0'>
+          <label
+            htmlFor='roomType'
+            className='block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300'
+          >
             Room Type
           </label>
           <div className='relative'>
             <select
+              id='roomType'
               value={roomTypeFilter}
               onChange={handleRoomTypeChange}
-              className='w-full px-4 py-2 capitalize rounded leading-tight dark:bg-black focus:outline-none'
+              className='w-full px-4 py-3 capitalize rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-black focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all'
             >
               <option value='All'>All</option>
               <option value='Basic'>Basic</option>
@@ -51,22 +55,25 @@ const Search: FC<Props> = ({
           </div>
         </div>
 
-        <div className='w-full md:1/3 lg:w-auto mb-4 md:mb-0'>
-          <label className='block text-sm font-medium mb-2 text-black'>
+        <div className='w-full md:w-1/3 lg:w-auto mb-4 md:mb-0'>
+          <label
+            htmlFor='search'
+            className='block text-sm font-medium mb-2 text-gray-700 dark:text-gray-300'
+          >
             Search
           </label>
           <input
             type='search'
             id='search'
-            placeholder='Search...'
-            className='w-full px-4 py-3 rounded leading-tight dark:bg-black focus:outline-none placeholder:text-black dark:placeholder:text-white'
+            placeholder='Search rooms...'
+            className='w-full px-4 py-3 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-black focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all placeholder:text-gray-400'
             value={searchQuery}
             onChange={handleSearchQueryChange}
           />
         </div>
 
         <button
-          className='btn-primary'
+          className='btn-primary !px-10 !py-3.5'
           type='button'
           onClick={handleFilterClick}
         >

@@ -8,7 +8,7 @@ import { GiSmokeBomb } from 'react-icons/gi';
 import { useState } from 'react';
 import axios from 'axios';
 
-import { getRoom } from '@/libs/apis';
+import { Room } from '@/models/room';
 import LoadingSpinner from '../../loading';
 import HotelPhotoGallery from '@/components/HotelPhotoGallery/HotelPhotoGallery';
 import BookRoomCta from '@/components/BookRoomCta/BookRoomCta';
@@ -26,7 +26,11 @@ const RoomDetails = (props: { params: { slug: string } }) => {
   const [adults, setAdults] = useState(1);
   const [noOfChildren, setNoOfChildren] = useState(0);
 
-  const fetchRoom = async () => getRoom(slug);
+  const fetchRoom = async () => {
+    const response = await fetch(`/api/rooms/${slug}`);
+    if (!response.ok) throw new Error('Cannot fetch room');
+    return (await response.json()) as Room;
+  };
 
   const { data: room, error, isLoading } = useSWR('/api/room', fetchRoom);
 

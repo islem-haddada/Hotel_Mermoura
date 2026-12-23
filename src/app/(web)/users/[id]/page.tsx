@@ -6,10 +6,10 @@ import Image from 'next/image';
 import axios from 'axios';
 import { signOut } from 'next-auth/react';
 
-import { getUserBookings } from '@/libs/apis';
+import { useState } from 'react';
+
 import { User } from '@/models/user';
 import LoadingSpinner from '../../loading';
-import { useState } from 'react';
 import { BsJournalBookmarkFill } from 'react-icons/bs';
 import { GiMoneyStack } from 'react-icons/gi';
 import Table from '@/components/Table/Table';
@@ -63,7 +63,11 @@ const UserDetails = (props: { params: { id: string } }) => {
     }
   };
 
-  const fetchUserBooking = async () => getUserBookings(userId);
+  const fetchUserBooking = async () => {
+    const response = await fetch('/api/userbookings');
+    if (!response.ok) throw new Error('Cannot fetch bookings');
+    return (await response.json()) as import('@/models/booking').Booking[];
+  };
   const fetchUserData = async () => {
     const { data } = await axios.get<User>('/api/users');
     return data;

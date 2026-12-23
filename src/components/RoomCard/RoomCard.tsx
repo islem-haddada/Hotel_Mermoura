@@ -14,26 +14,41 @@ const RoomCard: FC<Props> = props => {
   } = props;
 
   return (
-    <div className='rounded-xl w-72 mb-10 mx-auto md:mx-0 overflow-hidden text-black'>
-      <div className='h-60 overflow-hidden'>
+    <div className='card group w-full max-w-sm mx-auto md:mx-0 overflow-hidden text-black dark:text-white'>
+      <div className='relative h-60 overflow-hidden'>
         <Image
           src={coverImage.url}
           alt={name}
-          width={250}
-          height={250}
-          className='img scale-animation'
+          width={400}
+          height={400}
+          className='img transition-transform duration-700 group-hover:scale-110'
         />
+
+        {isBooked && (
+          <span className='absolute top-3 left-3 bg-black/70 text-white text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm'>
+            Booked
+          </span>
+        )}
+
+        <span className='absolute top-3 right-3 bg-primary/90 text-white text-xs font-semibold px-3 py-1 rounded-full backdrop-blur-sm'>
+          {type}
+        </span>
       </div>
 
-      <div className='p-4 bg-white'>
-        <div className='flex justify-between text-xl font-semibold'>
-          <p>{name}</p>
-          <p>$ {price}</p>
+      <div className='p-5'>
+        <div className='flex justify-between items-baseline gap-3'>
+          <p className='text-lg font-semibold truncate'>{name}</p>
+          <p className='text-lg font-bold text-primary whitespace-nowrap'>
+            $ {price}
+            <span className='text-xs font-normal text-gray-500'> /night</span>
+          </p>
         </div>
 
-        <p className='pt-2 text-xs'>{type} Room</p>
+        <p className='pt-1 text-xs text-gray-500 dark:text-gray-400'>
+          {type} Room
+        </p>
 
-        <p className='pt-3 pb-6'>
+        <p className='pt-3 pb-5 text-sm text-gray-600 dark:text-gray-300 leading-relaxed'>
           {description.length > 100
             ? `${description.slice(0, 100)}...`
             : description}
@@ -41,9 +56,9 @@ const RoomCard: FC<Props> = props => {
 
         <Link
           href={`/rooms/${slug.current}`}
-          className='bg-primary inline-block text-center w-full py-4 rounded-xl text-white text-xl font-bold hover:-translate-y-2 hover:shadow-lg transition-all duration-500'
+          className='bg-primary inline-block text-center w-full py-3.5 rounded-xl text-white font-semibold hover:-translate-y-1 hover:shadow-lg hover:shadow-primary/30 transition-all duration-300'
         >
-          {isBooked ? 'BOOKED' : 'BOOK NOW'}
+          {isBooked ? 'VIEW ROOM' : 'BOOK NOW'}
         </Link>
       </div>
     </div>
