@@ -38,5 +38,10 @@
   },
   "devDependencies": {
     "@types/react-datepicker": "^4.15.2"
+  },
+  "allowScripts": {
+    "argon2@0.30.3": true,
+    "esbuild@0.19.4": true,
+    "esbuild@0.18.20": true
   }
 }
