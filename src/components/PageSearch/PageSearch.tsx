@@ -9,12 +9,14 @@ const PageSearch = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   return (
-    <Search
-      roomTypeFilter={roomTypeFilter}
-      searchQuery={searchQuery}
-      setRoomTypeFilter={setRoomTypeFilter}
-      setSearchQuery={setSearchQuery}
-    />
+    <div className='container mx-auto px-4 mt-10'>
+      <Search
+        roomTypeFilter={roomTypeFilter}
+        searchQuery={searchQuery}
+        setRoomTypeFilter={setRoomTypeFilter}
+        setSearchQuery={setSearchQuery}
+      />
+    </div>
   );
 };
 
