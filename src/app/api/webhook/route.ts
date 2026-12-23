@@ -5,11 +5,20 @@ import { createBooking, updateHotelRoom } from '@/libs/apis';
 
 const checkout_session_completed = 'checkout.session.completed';
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY as string, {
-  apiVersion: '2023-08-16',
-});
-
 export async function POST(req: Request, res: Response) {
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+
+  if (!stripeSecretKey) {
+    return new NextResponse('Online payments are not configured yet', {
+      status: 503,
+    });
+  }
+
+  // Initialize lazily so a missing key can't crash the whole route module.
+  const stripe = new Stripe(stripeSecretKey, {
+    apiVersion: '2023-08-16',
+  });
+
   const reqBody = await req.text();
   const sig = req.headers.get('stripe-signature');
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;

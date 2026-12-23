@@ -61,6 +61,11 @@ export async function POST(req: Request, res: Response) {
 
   try {
     const room = await getRoom(hotelRoomSlug);
+
+    if (!room) {
+      return new NextResponse('Room not found', { status: 404 });
+    }
+
     const discountPrice = room.price - (room.price / 100) * room.discount;
     const totalPrice = discountPrice * numberOfDays;
 
