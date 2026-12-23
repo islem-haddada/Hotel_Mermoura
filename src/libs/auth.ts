@@ -1,41 +1,45 @@
 import { NextAuthOptions } from 'next-auth';
-import { SanityAdapter, SanityCredentials } from 'next-auth-sanity';
+import CredentialsProvider from 'next-auth/providers/credentials';
 import GithubProvider from 'next-auth/providers/github';
 import GoogleProvider from 'next-auth/providers/google';
-import CredentialsProvider from 'next-auth/providers/credentials';
+import argon2 from 'argon2';
 
-import sanityClient, { isSanityConfigured } from './sanity';
+import prisma from './prisma';
 
-// Only register providers whose credentials are actually configured,
-// so NextAuth never starts with a broken provider configuration.
 const providers: NextAuthOptions['providers'] = [
-  SanityCredentials(sanityClient),
+  CredentialsProvider({
+    name: 'Email & Password',
+    credentials: {
+      email: { label: 'Email', type: 'email' },
+      password: { label: 'Password', type: 'password' },
+    },
+    async authorize(credentials) {
+      if (!credentials?.email || !credentials?.password) return null;
+
+      const user = await prisma.user.findUnique({
+        where: { email: credentials.email.toLowerCase().trim() },
+      });
+
+      if (!user) return null;
+
+      const passwordValid = await argon2.verify(
+        user.password,
+        credentials.password
+      );
+
+      if (!passwordValid) return null;
+
+      return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image ?? undefined,
+      };
+    },
+  }),
 ];
 
-// Without a Sanity backend nothing can validate a login, so offer a demo
-// credentials provider that always succeeds — this keeps the profile /
-// bookings pages reachable while the app runs on mock data.
-if (!isSanityConfigured()) {
-  providers.push(
-    CredentialsProvider({
-      id: 'demo',
-      name: 'Demo Login (no backend connected)',
-      credentials: {
-        email: { label: 'Email', type: 'email' },
-        password: { label: 'Password', type: 'password' },
-      },
-      async authorize() {
-        return {
-          id: 'mock-user',
-          name: 'Guest User',
-          email: 'guest@hotelmermoura.com',
-          image: '/images/hero-2.jpeg',
-        };
-      },
-    })
-  );
-}
-
+// Only register providers whose credentials are actually configured.
 if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
   providers.push(
     GithubProvider({
@@ -59,39 +63,28 @@ export const authOptions: NextAuthOptions = {
   session: {
     strategy: 'jwt',
   },
-  adapter: SanityAdapter(sanityClient),
   debug: process.env.NODE_ENV === 'development',
   secret: process.env.NEXTAUTH_SECRET || 'hotel-mermoura-dev-secret',
   callbacks: {
-    session: async ({ session, token }) => {
-      const userEmail = token.email;
-
-      try {
-        const userIdObj = await sanityClient.fetch<{ _id: string } | null>(
-          `*[_type == "user" && email == $email][0] {
-              _id
-          }`,
-          { email: userEmail }
-        );
-
-        return {
-          ...session,
-          user: {
-            ...session.user,
-            id: userIdObj?._id ?? token.sub ?? '',
-          },
-        };
-      } catch {
-        // Backend not configured — fall back to the token id so the
-        // session shape stays valid and pages keep working.
-        return {
-          ...session,
-          user: {
-            ...session.user,
-            id: token.sub ?? '',
-          },
-        };
+    jwt: ({ token, user }) => {
+      if (user) {
+        token.id = user.id;
+        token.name = user.name;
+        token.email = user.email;
+        token.picture =
+          (user as { image?: string | null }).image ?? token.picture;
       }
+      return token;
     },
+    session: ({ session, token }) => ({
+      ...session,
+      user: {
+        ...session.user,
+        id: (token.id as string) ?? token.sub ?? '',
+        name: (token.name as string) ?? session.user.name,
+        email: (token.email as string) ?? session.user.email,
+        image: (token.picture as string) ?? session.user.image,
+      },
+    }),
   },
 };
