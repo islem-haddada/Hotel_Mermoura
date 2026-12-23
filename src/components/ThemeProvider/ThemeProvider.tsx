@@ -5,19 +5,16 @@ import { useEffect, useState } from 'react';
 import ThemeContext from '@/context/themeContext';
 
 const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const themeFromStorage: boolean =
-    typeof localStorage !== 'undefined' && localStorage.getItem('hotel-theme')
-      ? JSON.parse(localStorage.getItem('hotel-theme')!)
-      : false;
-
-  const [darkTheme, setDarkTheme] = useState<boolean>(themeFromStorage);
-  const [renderComponent, setRenderComponent] = useState(false);
+  // Server and first client render always agree (false), so there is no
+  // hydration mismatch — the saved theme is applied right after mount.
+  const [darkTheme, setDarkTheme] = useState<boolean>(false);
 
   useEffect(() => {
-    setRenderComponent(true);
+    const themeFromStorage = localStorage.getItem('hotel-theme');
+    if (themeFromStorage) {
+      setDarkTheme(JSON.parse(themeFromStorage));
+    }
   }, []);
-
-  if (!renderComponent) return <></>;
 
   return (
     <ThemeContext.Provider value={{ darkTheme, setDarkTheme }}>
