@@ -20,7 +20,7 @@ const Rooms = () => {
 
     if (roomType) setRoomTypeFilter(roomType);
     if (searchQuery) setSearchQuery(searchQuery);
-  }, []);
+  }, [searchParams]);
 
   async function fetchData() {
     return getRooms();
@@ -59,7 +59,7 @@ const Rooms = () => {
   const filteredRooms = filterRooms(data || []);
 
   return (
-    <div className='container mx-auto pt-10'>
+    <div className='container mx-auto px-4 pt-10'>
       <Search
         roomTypeFilter={roomTypeFilter}
         searchQuery={searchQuery}
@@ -67,10 +67,16 @@ const Rooms = () => {
         setSearchQuery={setSearchQuery}
       />
 
-      <div className='flex mt-20 justify-between flex-wrap'>
+      <div className='flex mt-20 justify-center md:justify-start gap-x-6 gap-y-10 flex-wrap'>
         {filteredRooms.map(room => (
           <RoomCard key={room._id} room={room} />
         ))}
+
+        {filteredRooms.length === 0 && (
+          <p className='text-center w-full text-gray-500 dark:text-gray-400'>
+            No rooms match your search.
+          </p>
+        )}
       </div>
     </div>
   );
